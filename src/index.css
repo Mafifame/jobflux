@@ -517,6 +517,15 @@ select {
     gap: 0.75rem;
   }
 
+  .app-header__actions {
+    width: 100%;
+  }
+
+  .app-header__actions .button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
   .kpi dd {
     font-size: 1.625rem;
   }
