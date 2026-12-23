@@ -40,6 +40,13 @@ function filterBy(label: string) {
   fireEvent.change(select, { target: { value: option.value } })
 }
 
+function search(text: string) {
+  fireEvent.change(
+    screen.getByLabelText('Rechercher une entreprise ou un poste'),
+    { target: { value: text } },
+  )
+}
+
 describe('ApplicationList', () => {
   test('affiche un message quand il n’y a aucune candidature', () => {
     render(<ApplicationList applications={[]} onStatusChange={vi.fn()} />)
@@ -104,13 +111,73 @@ describe('ApplicationList', () => {
       <ApplicationList applications={applications} onStatusChange={vi.fn()} />,
     )
 
-    filterBy('Offre')
+    filterBy('Acceptée')
 
     expect(
-      screen.getByText(/Aucune candidature avec le statut « Offre »/),
+      screen.getByText('Aucune candidature ne correspond à votre recherche.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('0 candidature sur 3')
+  })
+
+  test('recherche par entreprise ou par poste, sans tenir compte des accents ni de la casse', () => {
+    render(
+      <ApplicationList applications={applications} onStatusChange={vi.fn()} />,
+    )
+
+    search('GLOBEX')
+    expect(companiesInTable()).toEqual(['Globex'])
+
+    search('integrateur')
+    expect(companiesInTable()).toEqual(['Initech'])
+
+    search('développeu')
+    expect(companiesInTable()).toEqual(['Globex', 'Acme'])
+    expect(screen.getByRole('status')).toHaveTextContent('2 candidatures sur 3')
+  })
+
+  test('combine la recherche et le filtre par statut', () => {
+    render(
+      <ApplicationList applications={applications} onStatusChange={vi.fn()} />,
+    )
+
+    search('développeu')
+    filterBy('Entretien')
+
+    expect(companiesInTable()).toEqual(['Acme'])
+  })
+
+  test('efface la recherche et le filtre depuis le message sans résultat', () => {
+    render(
+      <ApplicationList applications={applications} onStatusChange={vi.fn()} />,
+    )
+
+    search('inconnue')
+    filterBy('Refusée')
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Effacer la recherche et le filtre' }),
+    )
+
+    expect(companiesInTable()).toEqual(['Globex', 'Initech', 'Acme'])
+    expect(
+      screen.getByLabelText('Rechercher une entreprise ou un poste'),
+    ).toHaveValue('')
+    expect(screen.getByLabelText('Filtrer par statut')).toHaveValue('all')
+  })
+
+  test('affiche le statut sous forme de badge coloré qui garde son libellé', () => {
+    render(
+      <ApplicationList
+        applications={[applications[2]]}
+        onStatusChange={vi.fn()}
+      />,
+    )
+
+    const badge = screen.getByRole('combobox', {
+      name: 'Statut de la candidature « Intégrateur » chez Initech',
+    })
+    expect(badge).toHaveClass('status--rejected')
+    expect(badge).toHaveDisplayValue('Refusée')
   })
 
   test('transmet le nouveau statut choisi', () => {

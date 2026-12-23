@@ -20,7 +20,7 @@ describe('statuts', () => {
     expect(STATUSES.map((status) => STATUS_LABELS[status])).toEqual([
       'Envoyée',
       'Entretien',
-      'Offre',
+      'Acceptée',
       'Refusée',
     ])
   })
