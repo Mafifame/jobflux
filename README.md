@@ -33,29 +33,29 @@ Tableau de bord pour suivre ses candidatures : indicateurs, statuts colorés, re
 
 ## Importer son fichier Excel
 
-1. Préparez un fichier `.xlsx` (5 Mo au maximum) avec une feuille nommée **« Candidatures »**, ou partez du modèle : bouton **« Télécharger le modèle Excel »** en bas de page.
+1. Préparez un fichier `.xlsx` (5 Mo au maximum) avec une feuille nommée **« Candidatures »**, ou partez du modèle : bouton **« Télécharger le modèle Excel »** en bas de page (ou dans le panneau d'import en cas d'erreur).
 2. Ligne 1 = en-têtes, puis une candidature par ligne :
 
-   | Colonne      | Obligatoire | Contenu                                           |
-   | ------------ | ----------- | ------------------------------------------------- |
-   | `Entreprise` | oui         | texte                                             |
-   | `Poste`      | oui         | texte                                             |
-   | `Date`       | oui         | date Excel, ou texte `JJ/MM/AAAA` ou `AAAA-MM-JJ` |
-   | `Statut`     | oui         | voir les statuts reconnus ci-dessous              |
-   | `Lien`       | non         | adresse `http(s)://…` de l'offre (ou `www.…`)     |
+   | Colonne      | Obligatoire | Contenu                                                               |
+   | ------------ | ----------- | --------------------------------------------------------------------- |
+   | `Entreprise` | oui         | texte                                                                 |
+   | `Poste`      | oui         | texte                                                                 |
+   | `Date`       | oui         | date Excel, ou texte `JJ/MM/AAAA` (ou avec `.` / `-`) ou `AAAA-MM-JJ` |
+   | `Statut`     | oui         | voir les statuts reconnus ci-dessous                                  |
+   | `Lien`       | non         | adresse `http(s)://…` de l'offre (ou `www.…`)                         |
 
-   Les autres colonnes (par exemple `Lieu`, `Notes`) et les autres feuilles sont ignorées. Les en-têtes sont reconnus sans tenir compte de la casse ni des accents.
+   Les en-têtes sont reconnus sans tenir compte de la casse ni des accents, avec quelques synonymes : `Société` ou `Company` (entreprise), `Intitulé`, `Intitulé du poste` ou `Position` (poste), `Date de candidature`, `État` ou `Status` (statut), `URL`, `Lien de l'offre` ou `Link` (lien). Les autres colonnes (par exemple `Lieu`, `Notes`) et les autres feuilles sont ignorées.
 
-3. Cliquez sur **« Importer un fichier Excel »** : un aperçu indique le nombre de candidatures valides et liste les lignes ignorées avec leur numéro (ligne incomplète, date invalide, statut inconnu). Rien n'est remplacé avant que vous cliquiez sur **« Remplacer »**.
+3. Cliquez sur **« Importer un fichier Excel »** : un aperçu indique le nombre de candidatures valides et liste les lignes ignorées avec leur numéro (ligne incomplète, date invalide, statut inconnu). Rien n'est remplacé avant que vous cliquiez sur **« Remplacer par ces N candidatures »** ; « Annuler » ne change rien.
 
 **Statuts reconnus** (casse et accents ignorés) :
 
-| Dans JobFlux | Valeurs acceptées dans Excel                     |
-| ------------ | ------------------------------------------------ |
-| Envoyée      | Envoyée, Envoyé, Candidature envoyée, Postulé(e) |
-| Entretien    | Entretien, Entretiens, Entretien prévu           |
-| Acceptée     | Acceptée, Accepté, Offre, Offre reçue, Embauche  |
-| Refusée      | Refusée, Refusé, Refus, Rejetée, Non retenu(e)   |
+| Dans JobFlux | Valeurs acceptées dans Excel                         |
+| ------------ | ---------------------------------------------------- |
+| Envoyée      | Envoyée, Envoyé, Candidature envoyée, Postulé(e)     |
+| Entretien    | Entretien, Entretiens, Entretien prévu, En entretien |
+| Acceptée     | Acceptée, Accepté, Offre, Offre reçue, Embauche      |
+| Refusée      | Refusée, Refusé, Refus, Rejeté(e), Non retenu(e)     |
 
 Pour un lien hypertexte Excel, c'est le **texte affiché** qui est lu : écrivez l'adresse complète dans la cellule.
 
