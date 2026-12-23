@@ -45,7 +45,7 @@ describe('ApplicationForm', () => {
       appliedAt: '2026-12-01',
     })
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Candidature chez Acme ajoutée.',
+      'Candidature « Développeuse front » chez Acme ajoutée.',
     )
   })
 
@@ -62,6 +62,7 @@ describe('ApplicationForm', () => {
     expect(screen.getByLabelText('Date de candidature')).toHaveValue(
       '2026-12-23',
     )
+    expect(screen.getByLabelText('Entreprise')).toHaveFocus()
   })
 
   test.each([
@@ -96,9 +97,15 @@ describe('ApplicationForm', () => {
       'aria-invalid',
       'false',
     )
+    expect(screen.getByLabelText('Entreprise')).toHaveAccessibleDescription(
+      'Renseignez l’entreprise, le poste et une date valide.',
+    )
 
     fill('Entreprise', 'Acme')
     submit()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Entreprise')).not.toHaveAttribute(
+      'aria-describedby',
+    )
   })
 })

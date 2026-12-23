@@ -34,3 +34,12 @@ test('enregistre une candidature ajoutée via le formulaire', () => {
     },
   ])
 })
+
+test('n’enregistre rien quand le formulaire est invalide', () => {
+  render(<App />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  expect(loadApplications()).toEqual([])
+})
