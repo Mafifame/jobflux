@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { formatFrenchDate } from '../applications/date'
 import {
   isStatus,
@@ -40,6 +40,7 @@ function ApplicationList({
   const titleId = useId()
   const searchId = useId()
   const filterId = useId()
+  const searchInput = useRef<HTMLInputElement>(null)
 
   const visible = sortByMostRecent(
     applications.filter(
@@ -65,8 +66,9 @@ function ApplicationList({
 
       {applications.length === 0 ? (
         <p className="empty">
-          Aucune candidature pour le moment. Ajoutez-en une avec le bouton «
-          Nouvelle candidature ».
+          {
+            'Aucune candidature pour le moment. Ajoutez-en une avec le bouton «\u00a0Nouvelle candidature\u00a0».'
+          }
         </p>
       ) : (
         <>
@@ -98,6 +100,7 @@ function ApplicationList({
                 />
               </svg>
               <input
+                ref={searchInput}
                 id={searchId}
                 type="search"
                 placeholder="Entreprise ou poste"
@@ -127,41 +130,58 @@ function ApplicationList({
 
           {visible.length === 0 ? (
             <div className="empty">
-              <p>Aucune candidature ne correspond à votre recherche.</p>
+              <p>Aucune candidature ne correspond à vos critères.</p>
               <button
                 type="button"
                 className="button button--secondary"
                 onClick={() => {
                   setQuery('')
                   setFilter('all')
+                  searchInput.current?.focus()
                 }}
               >
                 Effacer la recherche et le filtre
               </button>
             </div>
           ) : (
-            <table className="applications-table">
-              <thead>
-                <tr>
-                  <th scope="col">Entreprise</th>
-                  <th scope="col">Poste</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Statut</th>
+            // Rôles explicites : en mobile, display: block ferait perdre la
+            // sémantique de tableau à certains lecteurs d'écran (Safari).
+            <table className="applications-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Entreprise
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Poste
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Date
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Statut
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {visible.map((application) => (
-                  <tr key={application.id}>
-                    <td data-label="Entreprise" className="cell-company">
+                  <tr key={application.id} role="row">
+                    <td
+                      data-label="Entreprise"
+                      className="cell-company"
+                      role="cell"
+                    >
                       {application.company}
                     </td>
-                    <td data-label="Poste">{application.position}</td>
-                    <td data-label="Date" className="cell-muted">
+                    <td data-label="Poste" role="cell">
+                      {application.position}
+                    </td>
+                    <td data-label="Date" className="cell-muted" role="cell">
                       <time dateTime={application.appliedAt}>
                         {formatFrenchDate(application.appliedAt)}
                       </time>
                     </td>
-                    <td data-label="Statut">
+                    <td data-label="Statut" role="cell">
                       <select
                         className={`status-select status--${application.status}`}
                         aria-label={`Statut de la candidature « ${application.position} » chez ${application.company}`}

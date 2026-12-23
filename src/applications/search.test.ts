@@ -14,6 +14,11 @@ describe('normalizeText', () => {
   test('supprime accents, majuscules et espaces superflus', () => {
     expect(normalizeText('  Énergie ÇA  ')).toBe('energie ca')
   })
+
+  test('fusionne les espaces internes et décompose œ et æ', () => {
+    expect(normalizeText('Data   analyst')).toBe('data analyst')
+    expect(normalizeText('Œuvre Cæsar')).toBe('oeuvre caesar')
+  })
 })
 
 describe('matchesQuery', () => {

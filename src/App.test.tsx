@@ -4,9 +4,7 @@ import App from './App'
 import { loadApplications, saveApplications } from './applications/storage'
 
 function openForm() {
-  fireEvent.click(
-    screen.getByRole('button', { name: '+ Nouvelle candidature' }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvelle candidature' }))
 }
 
 function indicator(label: string): string | null {
@@ -25,7 +23,7 @@ test('affiche la marque et le titre du tableau de bord', () => {
 
 test('ouvre le formulaire depuis l’en-tête, avec le focus sur le premier champ', () => {
   render(<App />)
-  const toggle = screen.getByRole('button', { name: '+ Nouvelle candidature' })
+  const toggle = screen.getByRole('button', { name: 'Nouvelle candidature' })
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(screen.queryByLabelText('Entreprise')).not.toBeInTheDocument()
 

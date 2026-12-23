@@ -35,7 +35,13 @@ function App() {
               aria-controls={formPanelId}
               onClick={() => setIsFormOpen((open) => !open)}
             >
-              {isFormOpen ? 'Fermer le formulaire' : '+ Nouvelle candidature'}
+              {isFormOpen ? (
+                'Fermer le formulaire'
+              ) : (
+                <>
+                  <span aria-hidden="true">+ </span>Nouvelle candidature
+                </>
+              )}
             </button>
           </div>
         </div>

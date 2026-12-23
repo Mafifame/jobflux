@@ -4,7 +4,8 @@
   --bg: #f8fafc;
   --surface: #ffffff;
   --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  /* Bordure des contrôles : contraste ≥ 3:1 sur blanc (WCAG 1.4.11). */
+  --border-strong: #64748b;
   --text: #0f172a;
   --text-muted: #475569;
   --text-soft: #64748b;
@@ -460,6 +461,8 @@ select {
     justify-content: space-between;
     padding: 0.25rem 0;
     border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 
   .applications-table td::before {

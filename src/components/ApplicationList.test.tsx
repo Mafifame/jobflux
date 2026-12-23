@@ -114,7 +114,7 @@ describe('ApplicationList', () => {
     filterBy('Acceptée')
 
     expect(
-      screen.getByText('Aucune candidature ne correspond à votre recherche.'),
+      screen.getByText('Aucune candidature ne correspond à vos critères.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('0 candidature sur 3')
@@ -163,6 +163,22 @@ describe('ApplicationList', () => {
       screen.getByLabelText('Rechercher une entreprise ou un poste'),
     ).toHaveValue('')
     expect(screen.getByLabelText('Filtrer par statut')).toHaveValue('all')
+    expect(
+      screen.getByLabelText('Rechercher une entreprise ou un poste'),
+    ).toHaveFocus()
+  })
+
+  test('affiche le message sans résultat pour une recherche seule', () => {
+    render(
+      <ApplicationList applications={applications} onStatusChange={vi.fn()} />,
+    )
+
+    search('zzz')
+
+    expect(
+      screen.getByText('Aucune candidature ne correspond à vos critères.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('0 candidature sur 3')
   })
 
   test('affiche le statut sous forme de badge coloré qui garde son libellé', () => {
