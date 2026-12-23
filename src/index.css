@@ -10,3 +10,24 @@ body {
 main {
   padding: 2rem;
 }
+
+.application-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+}
+
+.application-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.application-form input[aria-invalid='true'] {
+  outline: 2px solid #d73a4a;
+}
+
+.form-error {
+  color: #d73a4a;
+}
