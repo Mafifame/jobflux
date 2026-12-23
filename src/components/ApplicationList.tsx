@@ -15,7 +15,11 @@ interface ApplicationListProps {
   onStatusChange: (id: string, status: Status) => void
 }
 
-/** De la plus récente à la plus ancienne ; à date égale, la dernière ajoutée d'abord. */
+/**
+ * De la plus récente à la plus ancienne ; à date égale, la dernière ajoutée
+ * d'abord. Suppose que `applications` est dans l'ordre d'ajout (le tri de
+ * Array.prototype.sort est stable).
+ */
 function sortByMostRecent(applications: Application[]): Application[] {
   return [...applications]
     .reverse()
@@ -31,6 +35,7 @@ function ApplicationList({
   onStatusChange,
 }: ApplicationListProps) {
   const [filter, setFilter] = useState<Filter>('all')
+  const titleId = useId()
   const filterId = useId()
 
   const visible = sortByMostRecent(
@@ -40,8 +45,8 @@ function ApplicationList({
   )
 
   return (
-    <section aria-labelledby="applications-title">
-      <h2 id="applications-title">Mes candidatures</h2>
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId}>Mes candidatures</h2>
 
       {applications.length === 0 ? (
         <p>
@@ -75,10 +80,7 @@ function ApplicationList({
           </div>
 
           {filter !== 'all' && visible.length === 0 ? (
-            <p>
-              Aucune candidature avec le statut «&nbsp;{STATUS_LABELS[filter]}
-              &nbsp;».
-            </p>
+            <p>{`Aucune candidature avec le statut «\u00a0${STATUS_LABELS[filter]}\u00a0».`}</p>
           ) : (
             <table className="applications-table">
               <thead>

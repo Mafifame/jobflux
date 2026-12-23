@@ -90,3 +90,39 @@ test('conserve un changement de statut après rechargement', () => {
   ).toHaveDisplayValue('Entretien')
   expect(loadApplications()[0].status).toBe('interview')
 })
+
+test('place une nouvelle candidature en tête, devant une plus ancienne ou du même jour', () => {
+  saveApplications([
+    {
+      id: 'old',
+      company: 'Ancienne',
+      position: 'Poste A',
+      appliedAt: '2026-11-01',
+      status: 'applied',
+    },
+    {
+      id: 'same-day',
+      company: 'Même jour',
+      position: 'Poste B',
+      appliedAt: '2026-12-01',
+      status: 'applied',
+    },
+  ])
+  render(<App />)
+
+  fireEvent.change(screen.getByLabelText('Entreprise'), {
+    target: { value: 'Nouvelle' },
+  })
+  fireEvent.change(screen.getByLabelText('Poste'), {
+    target: { value: 'Poste C' },
+  })
+  fireEvent.change(screen.getByLabelText('Date de candidature'), {
+    target: { value: '2026-12-01' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+  const [, ...rows] = screen.getAllByRole('row')
+  expect(
+    rows.map((row) => within(row).getAllByRole('cell')[0].textContent),
+  ).toEqual(['Nouvelle', 'Même jour', 'Ancienne'])
+})
