@@ -5,3 +5,9 @@ export function todayIsoDate(now: Date = new Date()): string {
   const day = String(now.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+
+/** Convertit une date AAAA-MM-JJ au format français JJ/MM/AAAA. */
+export function formatFrenchDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-')
+  return `${day}/${month}/${year}`
+}

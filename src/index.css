@@ -31,3 +31,27 @@ main {
 .form-error {
   color: #d73a4a;
 }
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.list-count {
+  margin: 0;
+}
+
+.applications-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.applications-table th,
+.applications-table td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
