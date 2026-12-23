@@ -267,7 +267,7 @@ describe('démonstration', () => {
     clickReset()
 
     expect(confirm).toHaveBeenCalledWith(
-      expect.stringContaining('Votre candidature actuelle sera remplacée'),
+      expect.stringContaining('La candidature actuelle sera remplacée'),
     )
     expect(confirm).toHaveBeenCalledWith(
       expect.stringContaining('définitivement perdue'),
@@ -419,7 +419,7 @@ describe('import Excel', () => {
 
     expect(
       screen.getByText(
-        /Votre candidature actuelle sera remplacée et définitivement perdue/,
+        /La candidature actuelle sera remplacée et définitivement perdue/,
       ),
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
@@ -442,7 +442,7 @@ describe('import Excel', () => {
     })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Format non pris en charge : choisissez un fichier Excel .xlsx.',
+      'Format non pris en charge : seuls les fichiers Excel .xlsx sont acceptés.',
     )
     expect(
       screen.getAllByRole('button', { name: 'Télécharger le modèle Excel' }),
@@ -484,7 +484,7 @@ describe('import Excel', () => {
     })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Le fichier ne contient encore aucune candidature : remplissez le modèle puis importez-le.',
+      'Le fichier ne contient encore aucune candidature : le modèle est à remplir, puis à importer de nouveau.',
     )
   })
 
@@ -510,5 +510,62 @@ describe('import Excel', () => {
     const items = screen.getAllByRole('listitem')
     expect(items).toHaveLength(51)
     expect(items.at(-1)).toHaveTextContent('… et 3 autres lignes signalées.')
+  })
+})
+
+describe('style neutre', () => {
+  // Ni tutoiement, ni vouvoiement, ni première personne dans l'interface.
+  const nonNeutral =
+    /\b(vous|votre|vos|tu|ton|ta|tes|toi|mes|mon|ma|nous|notre|nos)\b|\b\p{L}+ez\b/iu
+
+  test('textes de la démo', () => {
+    localStorage.clear()
+    render(<App />)
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Candidatures' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Suivi des candidatures et de leur avancement.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'Mode démonstration' }),
+    ).toHaveTextContent(
+      'Données de démonstration fictives. Un import Excel les remplace par des candidatures réelles.',
+    )
+    expect(screen.getByRole('region', { name: 'Données' })).toHaveTextContent(
+      'Les candidatures sont enregistrées uniquement dans ce navigateur',
+    )
+    expect(document.body.textContent).not.toMatch(nonNeutral)
+  })
+
+  test('textes de la liste vide, du formulaire et des erreurs', async () => {
+    render(<App />)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Nouvelle candidature' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    // Fait échouer la génération du modèle pour afficher son message d'erreur.
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+      throw new Error('échec simulé')
+    })
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Télécharger le modèle Excel' })[0],
+    )
+    expect(
+      await screen.findByText(
+        'Le modèle n’a pas pu être généré. Nouvel essai possible.',
+      ),
+    ).toBeInTheDocument()
+
+    const texts = [
+      document.body.textContent,
+      ...[...document.querySelectorAll('[aria-label], [placeholder]')].map(
+        (el) =>
+          `${el.getAttribute('aria-label') ?? ''} ${el.getAttribute('placeholder') ?? ''}`,
+      ),
+    ]
+    for (const text of texts) expect(text).not.toMatch(nonNeutral)
+    vi.restoreAllMocks()
   })
 })

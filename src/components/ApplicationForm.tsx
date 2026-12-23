@@ -25,7 +25,7 @@ function ApplicationForm({ onAdd, autoFocus = false }: ApplicationFormProps) {
     const trimmedPosition = position.trim()
 
     if (!trimmedCompany || !trimmedPosition || !isIsoDate(appliedAt)) {
-      setError('Renseignez l’entreprise, le poste et une date valide.')
+      setError('Champs obligatoires : entreprise, poste et date valide.')
       setConfirmation('')
       return
     }

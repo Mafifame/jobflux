@@ -53,7 +53,7 @@ export function useExcelImport(
           fileName: file.name,
           error:
             result.issues.length === 0
-              ? 'Le fichier ne contient encore aucune candidature : remplissez le modèle puis importez-le.'
+              ? 'Le fichier ne contient encore aucune candidature : le modèle est à remplir, puis à importer de nouveau.'
               : 'Aucune candidature valide n’a été trouvée dans ce fichier.',
           issues: result.issues,
         })

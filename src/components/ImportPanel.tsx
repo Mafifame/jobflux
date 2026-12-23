@@ -34,8 +34,8 @@ function replacementWarning(count: number, isDemo: boolean): string {
     return 'Les données actuelles seront remplacées par celles du fichier.'
   }
   return count === 1
-    ? 'Votre candidature actuelle sera remplacée et définitivement perdue.'
-    : `Vos ${count} candidatures actuelles seront remplacées et définitivement perdues.`
+    ? 'La candidature actuelle sera remplacée et définitivement perdue.'
+    : `Les ${count} candidatures actuelles seront remplacées et définitivement perdues.`
 }
 
 function IssueList({ issues }: { issues: ImportIssue[] }) {
@@ -109,9 +109,8 @@ function ImportPanel({
           </p>
           <IssueList issues={state.issues} />
           <p>
-            Le fichier doit contenir une feuille « Candidatures » avec les
-            colonnes Entreprise, Poste, Date, Statut et, si vous le souhaitez,
-            Lien.
+            Le fichier doit contenir une feuille «&nbsp;Candidatures&nbsp;» avec
+            les colonnes Entreprise, Poste, Date, Statut et, en option, Lien.
           </p>
           <div className="import-actions">
             <button

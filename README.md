@@ -33,7 +33,7 @@ Tableau de bord pour suivre ses candidatures : indicateurs, statuts colorés, re
 
 ## Importer son fichier Excel
 
-1. Préparez un fichier `.xlsx` (5 Mo au maximum) avec une feuille nommée **« Candidatures »**, ou partez du modèle : bouton **« Télécharger le modèle Excel »** en bas de page (ou dans le panneau d'import en cas d'erreur).
+1. Préparer un fichier `.xlsx` (5 Mo au maximum) avec une feuille nommée **« Candidatures »**, ou partir du modèle : bouton **« Télécharger le modèle Excel »** en bas de page (ou dans le panneau d'import en cas d'erreur).
 2. Ligne 1 = en-têtes, puis une candidature par ligne :
 
    | Colonne      | Obligatoire | Contenu                                                               |
@@ -46,7 +46,7 @@ Tableau de bord pour suivre ses candidatures : indicateurs, statuts colorés, re
 
    Les en-têtes sont reconnus sans tenir compte de la casse ni des accents, avec quelques synonymes : `Société` ou `Company` (entreprise), `Intitulé`, `Intitulé du poste` ou `Position` (poste), `Date de candidature`, `État` ou `Status` (statut), `URL`, `Lien de l'offre` ou `Link` (lien). Les autres colonnes (par exemple `Lieu`, `Notes`) et les autres feuilles sont ignorées.
 
-3. Cliquez sur **« Importer un fichier Excel »** : un aperçu indique le nombre de candidatures valides et liste les lignes ignorées avec leur numéro (ligne incomplète, date invalide, statut inconnu). Rien n'est remplacé avant que vous cliquiez sur **« Remplacer par ces N candidatures »** ; « Annuler » ne change rien.
+3. Cliquer sur **« Importer un fichier Excel »** : un aperçu indique le nombre de candidatures valides et liste les lignes ignorées avec leur numéro (ligne incomplète, date invalide, statut inconnu). Rien n'est remplacé avant un clic sur **« Remplacer par ces N candidatures »** ; « Annuler » ne change rien.
 
 **Statuts reconnus** (casse et accents ignorés) :
 
@@ -57,9 +57,9 @@ Tableau de bord pour suivre ses candidatures : indicateurs, statuts colorés, re
 | Acceptée     | Acceptée, Accepté, Offre, Offre reçue, Embauche      |
 | Refusée      | Refusée, Refusé, Refus, Rejeté(e), Non retenu(e)     |
 
-Pour un lien hypertexte Excel, c'est le **texte affiché** qui est lu : écrivez l'adresse complète dans la cellule.
+Pour un lien hypertexte Excel, c'est le **texte affiché** qui est lu : écrire l'adresse complète dans la cellule.
 
-**Confidentialité** : le fichier est lu entièrement dans votre navigateur et les candidatures sont enregistrées dans son `localStorage`. Rien n'est envoyé sur un serveur ; le site public ne contient aucune donnée personnelle. Vider les données du site dans le navigateur efface les candidatures : gardez votre fichier Excel comme sauvegarde.
+**Confidentialité** : le fichier est lu entièrement dans le navigateur et les candidatures sont enregistrées dans son `localStorage`. Rien n'est envoyé sur un serveur ; le site public ne contient aucune donnée personnelle. Vider les données du site dans le navigateur efface les candidatures : le fichier Excel sert de sauvegarde.
 
 ## Stack
 

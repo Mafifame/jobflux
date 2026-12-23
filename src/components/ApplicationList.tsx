@@ -54,7 +54,7 @@ function ApplicationList({
   return (
     <section className="card" aria-labelledby={titleId}>
       <div className="card__header">
-        <h2 id={titleId}>Mes candidatures</h2>
+        <h2 id={titleId}>Candidatures</h2>
         {applications.length > 0 && (
           <p role="status" className="list-count">
             {isFiltered
@@ -67,7 +67,7 @@ function ApplicationList({
       {applications.length === 0 ? (
         <p className="empty">
           {
-            'Aucune candidature pour le moment. Ajoutez-en une avec le bouton «\u00a0Nouvelle candidature\u00a0».'
+            'Aucune candidature pour le moment. Le bouton «\u00a0Nouvelle candidature\u00a0» permet d’en ajouter une.'
           }
         </p>
       ) : (
@@ -130,7 +130,7 @@ function ApplicationList({
 
           {visible.length === 0 ? (
             <div className="empty">
-              <p>Aucune candidature ne correspond à vos critères.</p>
+              <p>Aucune candidature ne correspond aux critères.</p>
               <button
                 type="button"
                 className="button button--secondary"

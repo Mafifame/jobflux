@@ -25,7 +25,8 @@ export async function readApplicationsFile(file: File): Promise<ImportResult> {
   if (!/\.xlsx$/i.test(file.name)) {
     return {
       ok: false,
-      error: 'Format non pris en charge : choisissez un fichier Excel .xlsx.',
+      error:
+        'Format non pris en charge : seuls les fichiers Excel .xlsx sont acceptés.',
     }
   }
   if (file.size > MAX_FILE_SIZE) {

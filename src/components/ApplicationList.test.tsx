@@ -52,7 +52,9 @@ describe('ApplicationList', () => {
     render(<ApplicationList applications={[]} onStatusChange={vi.fn()} />)
 
     expect(
-      screen.getByText(/Aucune candidature pour le moment/),
+      screen.getByText(
+        /^Aucune candidature pour le moment\. Le bouton «\sNouvelle candidature\s» permet d’en ajouter une\.$/,
+      ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
@@ -114,7 +116,7 @@ describe('ApplicationList', () => {
     filterBy('Acceptée')
 
     expect(
-      screen.getByText('Aucune candidature ne correspond à vos critères.'),
+      screen.getByText('Aucune candidature ne correspond aux critères.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('0 candidature sur 3')
@@ -176,7 +178,7 @@ describe('ApplicationList', () => {
     search('zzz')
 
     expect(
-      screen.getByText('Aucune candidature ne correspond à vos critères.'),
+      screen.getByText('Aucune candidature ne correspond aux critères.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('0 candidature sur 3')
   })
