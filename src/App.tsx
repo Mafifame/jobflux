@@ -1,12 +1,23 @@
 import { useId, useState } from 'react'
-import { containsDemoData, createDemoApplications } from './applications/demo'
+import {
+  containsDemoData,
+  createDemoApplications,
+  isDemoApplication,
+} from './applications/demo'
+import type { Application } from './applications/model'
 import { useApplications } from './applications/useApplications'
 import ApplicationForm from './components/ApplicationForm'
 import ApplicationList from './components/ApplicationList'
 import Dashboard from './components/Dashboard'
 import DemoBanner from './components/DemoBanner'
 
-function resetConfirmation(count: number): string {
+/** Message de confirmation, ou null s'il n'y a rien à perdre. */
+function resetConfirmation(applications: Application[]): string | null {
+  const count = applications.length
+  if (count === 0) return null
+  if (applications.every(isDemoApplication)) {
+    return 'Réinitialiser la démo ?\n\nLes modifications apportées aux données de démonstration seront perdues.'
+  }
   const current =
     count === 1
       ? 'Votre candidature actuelle sera remplacée'
@@ -21,7 +32,8 @@ function App() {
   const formPanelId = useId()
 
   function handleResetDemo() {
-    if (window.confirm(resetConfirmation(applications.length))) {
+    const message = resetConfirmation(applications)
+    if (message === null || window.confirm(message)) {
       replaceApplications(createDemoApplications())
     }
   }

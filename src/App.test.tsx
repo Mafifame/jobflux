@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
+import type { Application } from './applications/model'
 import { loadApplications, saveApplications } from './applications/storage'
 
 // Par défaut, on part d'une liste vide déjà enregistrée (pas de démo).
@@ -187,6 +188,18 @@ test('place une nouvelle candidature en tête, devant une plus ancienne ou du m�
   ).toEqual(['Nouvelle', 'Même jour', 'Ancienne'])
 })
 
+const acme: Application = {
+  id: 'a1',
+  company: 'Acme',
+  position: 'Développeuse front',
+  appliedAt: '2026-12-01',
+  status: 'applied',
+}
+
+function clickReset() {
+  fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser la démo' }))
+}
+
 describe('démonstration', () => {
   beforeEach(() => {
     localStorage.clear() // première visite
@@ -211,15 +224,7 @@ describe('démonstration', () => {
   })
 
   test('ne remplace jamais des données existantes', () => {
-    saveApplications([
-      {
-        id: 'a1',
-        company: 'Acme',
-        position: 'Développeuse front',
-        appliedAt: '2026-12-01',
-        status: 'applied',
-      },
-    ])
+    saveApplications([acme])
     render(<App />)
 
     expect(indicator('Total')).toBe('1')
@@ -228,22 +233,31 @@ describe('démonstration', () => {
     ).not.toBeInTheDocument()
   })
 
+  test('conserve un changement de statut fait sur la démo après rechargement', () => {
+    const { unmount } = render(<App />)
+    const [first] = screen.getAllByRole('combobox', {
+      name: /^Statut de la candidature/,
+    })
+    const name = first.getAttribute('aria-label')!
+    fireEvent.change(first, { target: { value: 'offer' } })
+    const saved = loadApplications()
+    expect(saved.length).toBeGreaterThanOrEqual(10)
+
+    unmount()
+    render(<App />)
+
+    expect(screen.getByRole('combobox', { name })).toHaveDisplayValue(
+      'Acceptée',
+    )
+    expect(loadApplications()).toEqual(saved)
+  })
+
   test('réinitialise la démo après confirmation', () => {
-    saveApplications([
-      {
-        id: 'a1',
-        company: 'Acme',
-        position: 'Développeuse front',
-        appliedAt: '2026-12-01',
-        status: 'applied',
-      },
-    ])
+    saveApplications([acme])
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     render(<App />)
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Réinitialiser la démo' }),
-    )
+    clickReset()
 
     expect(confirm).toHaveBeenCalledWith(
       expect.stringContaining('Votre candidature actuelle sera remplacée'),
@@ -259,24 +273,37 @@ describe('démonstration', () => {
   })
 
   test('ne change rien si la réinitialisation est annulée', () => {
-    const before = [
-      {
-        id: 'a1',
-        company: 'Acme',
-        position: 'Développeuse front',
-        appliedAt: '2026-12-01',
-        status: 'applied' as const,
-      },
-    ]
-    saveApplications(before)
+    saveApplications([acme])
     vi.spyOn(window, 'confirm').mockReturnValue(false)
     render(<App />)
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Réinitialiser la démo' }),
-    )
+    clickReset()
 
     expect(screen.getByText('Acme')).toBeInTheDocument()
-    expect(loadApplications()).toEqual(before)
+    expect(loadApplications()).toEqual([acme])
+  })
+
+  test('confirme sans parler de données perdues quand seule la démo est affichée', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<App />)
+
+    clickReset()
+
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'modifications apportées aux données de démonstration',
+      ),
+    )
+  })
+
+  test('charge la démo sans confirmation quand la liste est vide', () => {
+    saveApplications([])
+    const confirm = vi.spyOn(window, 'confirm')
+    render(<App />)
+
+    clickReset()
+
+    expect(confirm).not.toHaveBeenCalled()
+    expect(Number(indicator('Total'))).toBeGreaterThanOrEqual(10)
   })
 })

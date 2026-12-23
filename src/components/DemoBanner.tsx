@@ -3,8 +3,8 @@ function DemoBanner() {
     <section className="banner" aria-label="Mode démonstration">
       <p>
         Vous consultez des <strong>données de démonstration fictives</strong>.
-        Ajoutez vos candidatures ou importez votre fichier Excel pour utiliser
-        vos propres données.
+        Importez votre fichier Excel pour les remplacer par vos propres
+        candidatures.
       </p>
     </section>
   )

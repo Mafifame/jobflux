@@ -9,7 +9,7 @@ export const DEMO_ID_PREFIX = 'demo-'
  * Les dates sont relatives au jour de la visite pour rester crédibles.
  */
 const DEMO_ROWS: [string, string, number, Status][] = [
-  ['Nordlys Studio', 'Développeur·se front-end React', 2, 'applied'],
+  ['Nordelle Studio', 'Développeur·se front-end React', 2, 'applied'],
   ['Atelier Brume', 'Ingénieur·e web', 5, 'interview'],
   ['Kovalt Énergie', 'Développeur·se full-stack TypeScript', 8, 'offer'],
   ['Pixelune', 'Intégrateur·rice UI', 12, 'rejected'],
@@ -41,8 +41,10 @@ export function createDemoApplications(
   })).reverse()
 }
 
+export function isDemoApplication(application: Application): boolean {
+  return application.id.startsWith(DEMO_ID_PREFIX)
+}
+
 export function containsDemoData(applications: Application[]): boolean {
-  return applications.some((application) =>
-    application.id.startsWith(DEMO_ID_PREFIX),
-  )
+  return applications.some(isDemoApplication)
 }
