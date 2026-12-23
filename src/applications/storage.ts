@@ -25,6 +25,18 @@ export function loadApplications(): Application[] {
   return Array.isArray(parsed) ? parsed.filter(isApplication) : []
 }
 
+/**
+ * Vrai si des candidatures ont déjà été enregistrées, même une liste vide ou
+ * illisible : seule une première visite (clé absente) reçoit la démo.
+ */
+export function hasStoredApplications(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
 export function saveApplications(applications: Application[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(applications))

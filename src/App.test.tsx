@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
 import { loadApplications, saveApplications } from './applications/storage'
+
+// Par défaut, on part d'une liste vide déjà enregistrée (pas de démo).
+beforeEach(() => {
+  saveApplications([])
+})
 
 function openForm() {
   fireEvent.click(screen.getByRole('button', { name: 'Nouvelle candidature' }))
@@ -180,4 +185,98 @@ test('place une nouvelle candidature en tête, devant une plus ancienne ou du m�
   expect(
     rows.map((row) => within(row).getAllByRole('cell')[0].textContent),
   ).toEqual(['Nouvelle', 'Même jour', 'Ancienne'])
+})
+
+describe('démonstration', () => {
+  beforeEach(() => {
+    localStorage.clear() // première visite
+  })
+
+  test('charge la démo à la première visite, avec un bandeau et tous les statuts', () => {
+    render(<App />)
+
+    expect(
+      screen.getByRole('region', { name: 'Mode démonstration' }),
+    ).toBeInTheDocument()
+    expect(Number(indicator('Total'))).toBeGreaterThanOrEqual(10)
+    for (const label of ['Entretiens', 'Refus', 'Acceptées']) {
+      expect(Number(indicator(label))).toBeGreaterThan(0)
+    }
+    const statuses = screen
+      .getAllByRole('combobox', { name: /^Statut de la candidature/ })
+      .map((select) => (select as HTMLSelectElement).value)
+    expect(new Set(statuses)).toEqual(
+      new Set(['applied', 'interview', 'offer', 'rejected']),
+    )
+  })
+
+  test('ne remplace jamais des données existantes', () => {
+    saveApplications([
+      {
+        id: 'a1',
+        company: 'Acme',
+        position: 'Développeuse front',
+        appliedAt: '2026-12-01',
+        status: 'applied',
+      },
+    ])
+    render(<App />)
+
+    expect(indicator('Total')).toBe('1')
+    expect(
+      screen.queryByRole('region', { name: 'Mode démonstration' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('réinitialise la démo après confirmation', () => {
+    saveApplications([
+      {
+        id: 'a1',
+        company: 'Acme',
+        position: 'Développeuse front',
+        appliedAt: '2026-12-01',
+        status: 'applied',
+      },
+    ])
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<App />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Réinitialiser la démo' }),
+    )
+
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining('Votre candidature actuelle sera remplacée'),
+    )
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining('définitivement perdue'),
+    )
+    expect(screen.queryByText('Acme')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'Mode démonstration' }),
+    ).toBeInTheDocument()
+    expect(loadApplications().every((a) => a.id.startsWith('demo-'))).toBe(true)
+  })
+
+  test('ne change rien si la réinitialisation est annulée', () => {
+    const before = [
+      {
+        id: 'a1',
+        company: 'Acme',
+        position: 'Développeuse front',
+        appliedAt: '2026-12-01',
+        status: 'applied' as const,
+      },
+    ]
+    saveApplications(before)
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    render(<App />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Réinitialiser la démo' }),
+    )
+
+    expect(screen.getByText('Acme')).toBeInTheDocument()
+    expect(loadApplications()).toEqual(before)
+  })
 })
