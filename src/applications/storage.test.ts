@@ -1,6 +1,11 @@
 import { describe, expect, test, vi } from 'vitest'
 import type { Application } from './model'
-import { loadApplications, saveApplications, STORAGE_KEY } from './storage'
+import {
+  hasStoredApplications,
+  loadApplications,
+  saveApplications,
+  STORAGE_KEY,
+} from './storage'
 
 const applications: Application[] = [
   {
@@ -69,5 +74,13 @@ describe('saveApplications', () => {
 
     expect(() => saveApplications(applications)).not.toThrow()
     expect(consoleError).toHaveBeenCalledOnce()
+  })
+})
+
+describe('hasStoredApplications', () => {
+  test('distingue une première visite d’une liste vide enregistrée', () => {
+    expect(hasStoredApplications()).toBe(false)
+    saveApplications([])
+    expect(hasStoredApplications()).toBe(true)
   })
 })

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Application, NewApplication, Status } from './model'
-import { loadApplications, saveApplications } from './storage'
+import { createDemoApplications } from './demo'
+import {
+  hasStoredApplications,
+  loadApplications,
+  saveApplications,
+} from './storage'
 
 function createId(): string {
   // randomUUID n'existe qu'en contexte sécurisé (HTTPS ou localhost) :
@@ -12,7 +17,10 @@ function createId(): string {
 }
 
 export function useApplications() {
-  const [applications, setApplications] = useState(loadApplications)
+  // Première visite : données de démonstration ; sinon, les données enregistrées.
+  const [applications, setApplications] = useState(() =>
+    hasStoredApplications() ? loadApplications() : createDemoApplications(),
+  )
   const loaded = useRef(applications)
 
   useEffect(() => {
@@ -38,5 +46,10 @@ export function useApplications() {
     )
   }, [])
 
-  return { applications, addApplication, updateStatus }
+  /** Remplace toutes les candidatures (réinitialisation de la démo, import). */
+  const replaceApplications = useCallback((next: Application[]) => {
+    setApplications(next)
+  }, [])
+
+  return { applications, addApplication, updateStatus, replaceApplications }
 }

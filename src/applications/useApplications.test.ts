@@ -37,6 +37,7 @@ describe('useApplications', () => {
   })
 
   test('ajoute une candidature au statut « Envoyée » et la persiste', () => {
+    saveApplications([])
     const { result } = renderHook(() => useApplications())
 
     act(() => {
@@ -58,6 +59,7 @@ describe('useApplications', () => {
   })
 
   test('attribue un id unique à chaque candidature', () => {
+    saveApplications([])
     const { result } = renderHook(() => useApplications())
     const input = { company: 'A', position: 'B', appliedAt: '2026-12-20' }
 
@@ -109,5 +111,34 @@ describe('useApplications', () => {
     })
 
     expect(result.current.applications[0].id).toMatch(/\w+-\w+/)
+  })
+
+  test('affiche la démo à la première visite, sans l’enregistrer', () => {
+    const { result } = renderHook(() => useApplications())
+
+    expect(result.current.applications.length).toBeGreaterThanOrEqual(10)
+    expect(
+      result.current.applications.every((a) => a.id.startsWith('demo-')),
+    ).toBe(true)
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  test('n’affiche pas la démo si une liste vide est déjà enregistrée', () => {
+    saveApplications([])
+    const { result } = renderHook(() => useApplications())
+    expect(result.current.applications).toEqual([])
+  })
+
+  test('remplace toutes les candidatures et les persiste', () => {
+    saveApplications([existing])
+    const { result } = renderHook(() => useApplications())
+    const replacement = [{ ...existing, id: 'b1', company: 'Globex' }]
+
+    act(() => {
+      result.current.replaceApplications(replacement)
+    })
+
+    expect(result.current.applications).toEqual(replacement)
+    expect(loadApplications()).toEqual(replacement)
   })
 })

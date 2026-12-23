@@ -1,13 +1,42 @@
 import { useId, useState } from 'react'
+import {
+  containsDemoData,
+  createDemoApplications,
+  isDemoApplication,
+} from './applications/demo'
+import type { Application } from './applications/model'
 import { useApplications } from './applications/useApplications'
 import ApplicationForm from './components/ApplicationForm'
 import ApplicationList from './components/ApplicationList'
 import Dashboard from './components/Dashboard'
+import DemoBanner from './components/DemoBanner'
+
+/** Message de confirmation, ou null s'il n'y a rien à perdre. */
+function resetConfirmation(applications: Application[]): string | null {
+  const count = applications.length
+  if (count === 0) return null
+  if (applications.every(isDemoApplication)) {
+    return 'Réinitialiser la démo ?\n\nLes modifications apportées aux données de démonstration seront perdues.'
+  }
+  const current =
+    count === 1
+      ? 'Votre candidature actuelle sera remplacée'
+      : `Vos ${count} candidatures actuelles seront remplacées`
+  return `Réinitialiser la démo ?\n\n${current} par des données de démonstration fictives et définitivement perdue${count === 1 ? '' : 's'}.`
+}
 
 function App() {
-  const { applications, addApplication, updateStatus } = useApplications()
+  const { applications, addApplication, updateStatus, replaceApplications } =
+    useApplications()
   const [isFormOpen, setIsFormOpen] = useState(false)
   const formPanelId = useId()
+
+  function handleResetDemo() {
+    const message = resetConfirmation(applications)
+    if (message === null || window.confirm(message)) {
+      replaceApplications(createDemoApplications())
+    }
+  }
 
   return (
     <>
@@ -28,6 +57,13 @@ function App() {
             JobFlux
           </span>
           <div className="app-header__actions">
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={handleResetDemo}
+            >
+              Réinitialiser la démo
+            </button>
             <button
               type="button"
               className="button button--primary"
@@ -52,6 +88,8 @@ function App() {
           <h1>Tableau de bord</h1>
           <p>Suivez vos candidatures et leur avancement.</p>
         </div>
+
+        {containsDemoData(applications) && <DemoBanner />}
 
         <div id={formPanelId}>
           {isFormOpen && <ApplicationForm onAdd={addApplication} autoFocus />}

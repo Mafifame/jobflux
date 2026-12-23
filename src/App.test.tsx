@@ -1,7 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
+import type { Application } from './applications/model'
 import { loadApplications, saveApplications } from './applications/storage'
+
+// Par défaut, on part d'une liste vide déjà enregistrée (pas de démo).
+beforeEach(() => {
+  saveApplications([])
+})
 
 function openForm() {
   fireEvent.click(screen.getByRole('button', { name: 'Nouvelle candidature' }))
@@ -180,4 +186,124 @@ test('place une nouvelle candidature en tête, devant une plus ancienne ou du m�
   expect(
     rows.map((row) => within(row).getAllByRole('cell')[0].textContent),
   ).toEqual(['Nouvelle', 'Même jour', 'Ancienne'])
+})
+
+const acme: Application = {
+  id: 'a1',
+  company: 'Acme',
+  position: 'Développeuse front',
+  appliedAt: '2026-12-01',
+  status: 'applied',
+}
+
+function clickReset() {
+  fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser la démo' }))
+}
+
+describe('démonstration', () => {
+  beforeEach(() => {
+    localStorage.clear() // première visite
+  })
+
+  test('charge la démo à la première visite, avec un bandeau et tous les statuts', () => {
+    render(<App />)
+
+    expect(
+      screen.getByRole('region', { name: 'Mode démonstration' }),
+    ).toBeInTheDocument()
+    expect(Number(indicator('Total'))).toBeGreaterThanOrEqual(10)
+    for (const label of ['Entretiens', 'Refus', 'Acceptées']) {
+      expect(Number(indicator(label))).toBeGreaterThan(0)
+    }
+    const statuses = screen
+      .getAllByRole('combobox', { name: /^Statut de la candidature/ })
+      .map((select) => (select as HTMLSelectElement).value)
+    expect(new Set(statuses)).toEqual(
+      new Set(['applied', 'interview', 'offer', 'rejected']),
+    )
+  })
+
+  test('ne remplace jamais des données existantes', () => {
+    saveApplications([acme])
+    render(<App />)
+
+    expect(indicator('Total')).toBe('1')
+    expect(
+      screen.queryByRole('region', { name: 'Mode démonstration' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('conserve un changement de statut fait sur la démo après rechargement', () => {
+    const { unmount } = render(<App />)
+    const [first] = screen.getAllByRole('combobox', {
+      name: /^Statut de la candidature/,
+    })
+    const name = first.getAttribute('aria-label')!
+    fireEvent.change(first, { target: { value: 'offer' } })
+    const saved = loadApplications()
+    expect(saved.length).toBeGreaterThanOrEqual(10)
+
+    unmount()
+    render(<App />)
+
+    expect(screen.getByRole('combobox', { name })).toHaveDisplayValue(
+      'Acceptée',
+    )
+    expect(loadApplications()).toEqual(saved)
+  })
+
+  test('réinitialise la démo après confirmation', () => {
+    saveApplications([acme])
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<App />)
+
+    clickReset()
+
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining('Votre candidature actuelle sera remplacée'),
+    )
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining('définitivement perdue'),
+    )
+    expect(screen.queryByText('Acme')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'Mode démonstration' }),
+    ).toBeInTheDocument()
+    expect(loadApplications().every((a) => a.id.startsWith('demo-'))).toBe(true)
+  })
+
+  test('ne change rien si la réinitialisation est annulée', () => {
+    saveApplications([acme])
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    render(<App />)
+
+    clickReset()
+
+    expect(screen.getByText('Acme')).toBeInTheDocument()
+    expect(loadApplications()).toEqual([acme])
+  })
+
+  test('confirme sans parler de données perdues quand seule la démo est affichée', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<App />)
+
+    clickReset()
+
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'modifications apportées aux données de démonstration',
+      ),
+    )
+  })
+
+  test('charge la démo sans confirmation quand la liste est vide', () => {
+    saveApplications([])
+    const confirm = vi.spyOn(window, 'confirm')
+    render(<App />)
+
+    clickReset()
+
+    expect(confirm).not.toHaveBeenCalled()
+    expect(Number(indicator('Total'))).toBeGreaterThanOrEqual(10)
+  })
 })
