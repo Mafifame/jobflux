@@ -25,6 +25,17 @@ export type NewApplication = Pick<
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
+/** Vrai pour une date AAAA-MM-JJ qui existe dans le calendrier. */
+export function isIsoDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
+}
+
+function isFilledString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== ''
+}
+
 export function isStatus(value: unknown): value is Status {
   return STATUSES.includes(value as Status)
 }
@@ -33,12 +44,10 @@ export function isApplication(value: unknown): value is Application {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as Record<string, unknown>
   return (
-    typeof candidate.id === 'string' &&
-    candidate.id !== '' &&
-    typeof candidate.company === 'string' &&
-    typeof candidate.position === 'string' &&
-    typeof candidate.appliedAt === 'string' &&
-    DATE_PATTERN.test(candidate.appliedAt) &&
+    isFilledString(candidate.id) &&
+    isFilledString(candidate.company) &&
+    isFilledString(candidate.position) &&
+    isIsoDate(candidate.appliedAt) &&
     isStatus(candidate.status)
   )
 }

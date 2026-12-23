@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import type { Application } from './model'
-import { loadApplications, saveApplications } from './storage'
+import { loadApplications, saveApplications, STORAGE_KEY } from './storage'
 import { useApplications } from './useApplications'
 
 const existing: Application = {
@@ -17,6 +17,23 @@ describe('useApplications', () => {
     saveApplications([existing])
     const { result } = renderHook(() => useApplications())
     expect(result.current.applications).toEqual([existing])
+  })
+
+  test('ne réécrit pas le stockage au démarrage', () => {
+    const stored = JSON.stringify([existing, { id: 'format-inconnu' }])
+    localStorage.setItem(STORAGE_KEY, stored)
+
+    const { result } = renderHook(() => useApplications())
+
+    expect(result.current.applications).toEqual([existing])
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(stored)
+  })
+
+  test('démarre avec une liste vide si le stockage est corrompu', () => {
+    localStorage.setItem(STORAGE_KEY, '{pas du json')
+    const { result } = renderHook(() => useApplications())
+    expect(result.current.applications).toEqual([])
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{pas du json')
   })
 
   test('ajoute une candidature au statut « Envoyée » et la persiste', () => {
@@ -66,5 +83,31 @@ describe('useApplications', () => {
       'applied',
     ])
     expect(loadApplications()[0].status).toBe('offer')
+  })
+
+  test('ignore un changement de statut sur un id inconnu', () => {
+    saveApplications([existing])
+    const { result } = renderHook(() => useApplications())
+
+    act(() => {
+      result.current.updateStatus('inconnu', 'offer')
+    })
+
+    expect(result.current.applications).toEqual([existing])
+  })
+
+  test('génère un id même sans crypto.randomUUID (contexte non sécurisé)', () => {
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue(undefined as never)
+    const { result } = renderHook(() => useApplications())
+
+    act(() => {
+      result.current.addApplication({
+        company: 'A',
+        position: 'B',
+        appliedAt: '2026-12-20',
+      })
+    })
+
+    expect(result.current.applications[0].id).toMatch(/\w+-\w+/)
   })
 })
