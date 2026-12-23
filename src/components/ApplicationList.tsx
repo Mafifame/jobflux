@@ -174,7 +174,34 @@ function ApplicationList({
                       {application.company}
                     </td>
                     <td data-label="Poste" role="cell">
-                      {application.position}
+                      <span className="cell-position">
+                        {application.position}
+                        {application.link && (
+                          <a
+                            className="offer-link"
+                            href={application.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Voir l’offre « ${application.position} » chez ${application.company} (nouvel onglet)`}
+                          >
+                            Voir l’offre
+                            <svg
+                              width="12"
+                              height="12"
+                              viewBox="0 0 12 12"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M4.5 2.5h5v5M9.5 2.5l-7 7"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                                fill="none"
+                                strokeLinecap="round"
+                              />
+                            </svg>
+                          </a>
+                        )}
+                      </span>
                     </td>
                     <td data-label="Date" className="cell-muted" role="cell">
                       <time dateTime={application.appliedAt}>

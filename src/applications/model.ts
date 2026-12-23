@@ -16,6 +16,8 @@ export interface Application {
   /** Date de candidature au format AAAA-MM-JJ. */
   appliedAt: string
   status: Status
+  /** Lien vers l'offre, toujours en http(s). */
+  link?: string
 }
 
 export type NewApplication = Pick<
@@ -36,6 +38,17 @@ function isFilledString(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== ''
 }
 
+/** Vrai pour une URL absolue en http ou https (refuse javascript:, data:…). */
+export function isHttpUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 export function isStatus(value: unknown): value is Status {
   return STATUSES.includes(value as Status)
 }
@@ -48,6 +61,7 @@ export function isApplication(value: unknown): value is Application {
     isFilledString(candidate.company) &&
     isFilledString(candidate.position) &&
     isIsoDate(candidate.appliedAt) &&
-    isStatus(candidate.status)
+    isStatus(candidate.status) &&
+    (candidate.link === undefined || isHttpUrl(candidate.link))
   )
 }

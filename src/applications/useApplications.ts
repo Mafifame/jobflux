@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Application, NewApplication, Status } from './model'
 import { createDemoApplications } from './demo'
+import { createId } from './id'
 import {
   hasStoredApplications,
   loadApplications,
   saveApplications,
 } from './storage'
-
-function createId(): string {
-  // randomUUID n'existe qu'en contexte sécurisé (HTTPS ou localhost) :
-  // repli pour un serveur de dev ouvert sur le réseau local.
-  return (
-    crypto.randomUUID?.() ??
-    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
-  )
-}
 
 export function useApplications() {
   // Première visite : données de démonstration ; sinon, les données enregistrées.
