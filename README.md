@@ -53,7 +53,7 @@ L'application est alors servie sur http://localhost:5173/.
 | `npm test -- <fichier>`  | Lance un seul fichier de tests                                |
 | `npm test -- -t "<nom>"` | Lance un seul test                                            |
 | `npm run build`          | Vérification des types, puis build de production dans `dist/` |
-| `npx vite preview`       | Sert le build localement sur http://localhost:4173/jobflux/   |
+| `npm run preview`        | Sert le build localement sur http://localhost:4173/jobflux/   |
 
 ## Structure
 
