@@ -6,9 +6,11 @@ const ERROR_ID = 'application-form-error'
 
 interface ApplicationFormProps {
   onAdd: (application: NewApplication) => void
+  /** Place le focus sur le premier champ à l'affichage. */
+  autoFocus?: boolean
 }
 
-function ApplicationForm({ onAdd }: ApplicationFormProps) {
+function ApplicationForm({ onAdd, autoFocus = false }: ApplicationFormProps) {
   const [company, setCompany] = useState('')
   const [position, setPosition] = useState('')
   const [appliedAt, setAppliedAt] = useState(todayIsoDate)
@@ -44,13 +46,16 @@ function ApplicationForm({ onAdd }: ApplicationFormProps) {
   }
 
   return (
-    <section aria-labelledby="new-application-title">
-      <h2 id="new-application-title">Nouvelle candidature</h2>
+    <section className="card" aria-labelledby="new-application-title">
+      <div className="card__header">
+        <h2 id="new-application-title">Nouvelle candidature</h2>
+      </div>
       <form className="application-form" onSubmit={handleSubmit} noValidate>
-        <label>
+        <label className="field">
           Entreprise
           <input
             ref={companyInput}
+            autoFocus={autoFocus}
             name="company"
             value={company}
             onChange={(event) => setCompany(event.target.value)}
@@ -60,7 +65,7 @@ function ApplicationForm({ onAdd }: ApplicationFormProps) {
             autoComplete="organization"
           />
         </label>
-        <label>
+        <label className="field">
           Poste
           <input
             name="position"
@@ -71,7 +76,7 @@ function ApplicationForm({ onAdd }: ApplicationFormProps) {
             aria-describedby={describedBy}
           />
         </label>
-        <label>
+        <label className="field">
           Date de candidature
           <input
             type="date"
@@ -83,7 +88,9 @@ function ApplicationForm({ onAdd }: ApplicationFormProps) {
             aria-describedby={describedBy}
           />
         </label>
-        <button type="submit">Ajouter</button>
+        <button type="submit" className="button button--primary">
+          Ajouter
+        </button>
       </form>
       {error && (
         <p id={ERROR_ID} role="alert" className="form-error">

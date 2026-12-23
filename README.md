@@ -11,7 +11,7 @@ Application web pour suivre ses candidatures : on enregistre chaque candidature,
 
 - Ajout d'une candidature : entreprise, poste et date (aujourd'hui par défaut), avec validation des champs.
 - Liste triée de la plus récente à la plus ancienne, dates au format français.
-- Changement de statut directement dans la liste : Envoyée, Entretien, Offre, Refusée.
+- Changement de statut directement dans la liste : Envoyée, Entretien, Acceptée, Refusée.
 - Filtre par statut et compteur de candidatures affichées.
 - Données conservées après rechargement ; une donnée enregistrée illisible ou mal formée est ignorée sans bloquer l'application.
 - Interface accessible : libellés sur tous les champs, messages d'erreur et de confirmation annoncés aux lecteurs d'écran.

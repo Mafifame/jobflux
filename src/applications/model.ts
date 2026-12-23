@@ -5,7 +5,7 @@ export type Status = (typeof STATUSES)[number]
 export const STATUS_LABELS: Record<Status, string> = {
   applied: 'Envoyée',
   interview: 'Entretien',
-  offer: 'Offre',
+  offer: 'Acceptée',
   rejected: 'Refusée',
 }
 

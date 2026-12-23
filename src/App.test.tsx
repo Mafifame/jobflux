@@ -3,16 +3,68 @@ import { expect, test } from 'vitest'
 import App from './App'
 import { loadApplications, saveApplications } from './applications/storage'
 
-test("affiche le titre de l'application", () => {
+function openForm() {
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvelle candidature' }))
+}
+
+function indicator(label: string): string | null {
+  return screen.getByText(label, { selector: 'dt' }).nextElementSibling!
+    .textContent
+}
+
+test('affiche la marque et le titre du tableau de bord', () => {
   render(<App />)
 
+  expect(screen.getByText('JobFlux')).toBeInTheDocument()
   expect(
-    screen.getByRole('heading', { level: 1, name: 'JobFlux' }),
+    screen.getByRole('heading', { level: 1, name: 'Tableau de bord' }),
   ).toBeInTheDocument()
+})
+
+test('ouvre le formulaire depuis l’en-tête, avec le focus sur le premier champ', () => {
+  render(<App />)
+  const toggle = screen.getByRole('button', { name: 'Nouvelle candidature' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByLabelText('Entreprise')).not.toBeInTheDocument()
+
+  fireEvent.click(toggle)
+
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByLabelText('Entreprise')).toHaveFocus()
+
+  fireEvent.click(toggle)
+  expect(screen.queryByLabelText('Entreprise')).not.toBeInTheDocument()
+})
+
+test('met à jour les indicateurs après un ajout et un changement de statut', () => {
+  render(<App />)
+  expect(indicator('Total')).toBe('0')
+
+  openForm()
+  fireEvent.change(screen.getByLabelText('Entreprise'), {
+    target: { value: 'Acme' },
+  })
+  fireEvent.change(screen.getByLabelText('Poste'), {
+    target: { value: 'Développeuse front' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+  expect(indicator('Total')).toBe('1')
+  expect(indicator('Entretiens')).toBe('0')
+
+  fireEvent.change(
+    screen.getByRole('combobox', {
+      name: 'Statut de la candidature « Développeuse front » chez Acme',
+    }),
+    { target: { value: 'interview' } },
+  )
+
+  expect(indicator('Entretiens')).toBe('1')
 })
 
 test('enregistre une candidature ajoutée via le formulaire', () => {
   render(<App />)
+  openForm()
 
   fireEvent.change(screen.getByLabelText('Entreprise'), {
     target: { value: 'Acme' },
@@ -37,6 +89,7 @@ test('enregistre une candidature ajoutée via le formulaire', () => {
 
 test('n’enregistre rien quand le formulaire est invalide', () => {
   render(<App />)
+  openForm()
 
   fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
 
@@ -46,6 +99,7 @@ test('n’enregistre rien quand le formulaire est invalide', () => {
 
 test('affiche la candidature ajoutée dans la liste', () => {
   render(<App />)
+  openForm()
 
   fireEvent.change(screen.getByLabelText('Entreprise'), {
     target: { value: 'Acme' },
@@ -109,6 +163,7 @@ test('place une nouvelle candidature en tête, devant une plus ancienne ou du m�
     },
   ])
   render(<App />)
+  openForm()
 
   fireEvent.change(screen.getByLabelText('Entreprise'), {
     target: { value: 'Nouvelle' },
