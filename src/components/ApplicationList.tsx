@@ -67,7 +67,7 @@ function ApplicationList({
       {applications.length === 0 ? (
         <p className="empty">
           {
-            'Aucune candidature pour le moment. Pour en ajouter une : bouton «\u00a0Nouvelle candidature\u00a0».'
+            'Aucune candidature pour le moment. Le bouton «\u00a0Nouvelle candidature\u00a0» permet d’en ajouter une.'
           }
         </p>
       ) : (

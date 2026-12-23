@@ -68,7 +68,7 @@ function App() {
       await downloadTemplate()
     } catch {
       setTemplateError(
-        'Le modèle n’a pas pu être généré : nouvel essai possible dans un instant.',
+        'Le modèle n’a pas pu être généré. Nouvel essai possible.',
       )
     }
   }

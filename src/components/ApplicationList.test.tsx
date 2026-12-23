@@ -52,7 +52,9 @@ describe('ApplicationList', () => {
     render(<ApplicationList applications={[]} onStatusChange={vi.fn()} />)
 
     expect(
-      screen.getByText(/Aucune candidature pour le moment/),
+      screen.getByText(
+        /^Aucune candidature pour le moment\. Le bouton «\sNouvelle candidature\s» permet d’en ajouter une\.$/,
+      ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
