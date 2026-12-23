@@ -32,6 +32,9 @@ export async function readApplicationsFile(file: File): Promise<ImportResult> {
     return { ok: false, error: 'Fichier trop volumineux (5 Mo au maximum).' }
   }
 
+  // La lecture se fait dans le fil principal : un fichier piégé (« bombe
+  // zip ») pourrait figer l'onglet, mais c'est l'utilisateur qui choisit son
+  // propre fichier, et la taille compressée est limitée ci-dessus.
   let sheets: WorkbookSheet[]
   try {
     const { default: readXlsxFile } =

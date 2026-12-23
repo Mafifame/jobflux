@@ -97,6 +97,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /** Excel range les dates en jours depuis le 30/12/1899. */
 const EXCEL_EPOCH_MS = Date.UTC(1899, 11, 30)
 const DAY_MS = 86_400_000
+const MIN_SERIAL = 32_874 // 01/01/1990
+const MAX_SERIAL = 73_051 // 31/12/2099
 
 function parseDate(value: CellValue): string | null {
   let iso: string | null = null
@@ -105,8 +107,9 @@ function parseDate(value: CellValue): string | null {
     if (Number.isNaN(value.getTime())) return null
     iso = `${value.getUTCFullYear()}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())}`
   } else if (typeof value === 'number') {
-    // Numéro de série Excel d'une cellule non formatée en date.
-    if (value < 1 || value > 2_958_465) return null
+    // Numéro de série Excel d'une cellule non formatée en date, limité à
+    // 1990–2100 : un nombre isolé (« 2024 ») n'est pas pris pour une date.
+    if (value < MIN_SERIAL || value > MAX_SERIAL) return null
     const date = new Date(EXCEL_EPOCH_MS + Math.floor(value) * DAY_MS)
     iso = date.toISOString().slice(0, 10)
   } else if (typeof value === 'string') {
@@ -224,7 +227,9 @@ export function parseWorkbook(sheets: WorkbookSheet[]): ImportResult {
       appliedAt,
       status,
     }
-    const link = cellText(cell(row, 'link'))
+    const rawLink = cellText(cell(row, 'link'))
+    // « www.exemple.fr » saisi sans protocole : on suppose https.
+    const link = /^www\./i.test(rawLink) ? `https://${rawLink}` : rawLink
     if (link !== '') {
       if (isHttpUrl(link)) {
         application.link = link

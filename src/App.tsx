@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import {
   containsDemoData,
   createDemoApplications,
@@ -37,6 +37,7 @@ function App() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const formPanelId = useId()
   const [templateError, setTemplateError] = useState('')
+  const importButtonRef = useRef<HTMLButtonElement>(null)
 
   const importApplications = useCallback(
     (imported: ImportedApplication[]) => {
@@ -54,6 +55,12 @@ function App() {
     confirm: confirmImport,
     dismiss: dismissImport,
   } = useExcelImport(importApplications)
+
+  // Quand le panneau d'import se ferme, le focus revient sur le bouton d'import.
+  function handleDismissImport() {
+    dismissImport()
+    importButtonRef.current?.focus()
+  }
 
   async function handleDownloadTemplate() {
     setTemplateError('')
@@ -91,6 +98,7 @@ function App() {
           </span>
           <div className="app-header__actions">
             <button
+              ref={importButtonRef}
               type="button"
               className="button button--secondary"
               onClick={openPicker}
@@ -139,8 +147,9 @@ function App() {
           currentCount={applications.length}
           currentIsDemo={applications.every(isDemoApplication)}
           onConfirm={confirmImport}
-          onDismiss={dismissImport}
+          onDismiss={handleDismissImport}
           onDownloadTemplate={handleDownloadTemplate}
+          templateError={importState.kind === 'error' ? templateError : ''}
         />
 
         <div id={formPanelId}>
@@ -156,12 +165,8 @@ function App() {
         <DataSection
           onDownloadTemplate={handleDownloadTemplate}
           onResetDemo={handleResetDemo}
+          templateError={importState.kind === 'error' ? '' : templateError}
         />
-        {templateError && (
-          <p role="alert" className="form-error">
-            {templateError}
-          </p>
-        )}
       </main>
     </>
   )

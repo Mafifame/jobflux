@@ -425,6 +425,10 @@ describe('import Excel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
 
     expect(
+      screen.getByRole('button', { name: 'Importer un fichier Excel' }),
+    ).toHaveFocus()
+
+    expect(
       screen.queryByRole('heading', { name: 'Vérifier l’import' }),
     ).not.toBeInTheDocument()
     expect(indicator('Total')).toBe('1')
@@ -465,5 +469,46 @@ describe('import Excel', () => {
     expect(
       screen.getByText(/Ligne 2 : statut inconnu « Inconnu »/),
     ).toBeInTheDocument()
+  })
+
+  test('explique quoi faire quand le modèle est importé vide', async () => {
+    render(<App />)
+    const file = await buildXlsxFile([
+      {
+        sheet: 'Candidatures',
+        data: [['Entreprise', 'Poste', 'Date', 'Statut', 'Lien']],
+      },
+    ])
+    fireEvent.change(screen.getByTestId('excel-input'), {
+      target: { files: [file] },
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Le fichier ne contient encore aucune candidature : remplissez le modèle puis importez-le.',
+    )
+  })
+
+  test('limite la liste des problèmes affichés', async () => {
+    render(<App />)
+    const badRows = Array.from({ length: 53 }, (_, i) => [
+      `Société ${i}`,
+      'Poste',
+      excelDate(2026, 12, 1),
+      'Inconnu',
+    ])
+    const file = await buildXlsxFile([
+      {
+        sheet: 'Candidatures',
+        data: [sheetRows[0], sheetRows[1], ...badRows],
+      },
+    ])
+    fireEvent.change(screen.getByTestId('excel-input'), {
+      target: { files: [file] },
+    })
+
+    await screen.findByRole('heading', { name: 'Vérifier l’import' })
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(51)
+    expect(items.at(-1)).toHaveTextContent('… et 3 autres lignes signalées.')
   })
 })

@@ -51,7 +51,10 @@ export function useExcelImport(
         setState({
           kind: 'error',
           fileName: file.name,
-          error: 'Aucune candidature valide n’a été trouvée dans ce fichier.',
+          error:
+            result.issues.length === 0
+              ? 'Le fichier ne contient encore aucune candidature : remplissez le modèle puis importez-le.'
+              : 'Aucune candidature valide n’a été trouvée dans ce fichier.',
           issues: result.issues,
         })
       } else {

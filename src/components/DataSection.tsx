@@ -1,9 +1,14 @@
 interface DataSectionProps {
   onDownloadTemplate: () => void
   onResetDemo: () => void
+  templateError: string
 }
 
-function DataSection({ onDownloadTemplate, onResetDemo }: DataSectionProps) {
+function DataSection({
+  onDownloadTemplate,
+  onResetDemo,
+  templateError,
+}: DataSectionProps) {
   return (
     <section className="card data-section" aria-labelledby="data-title">
       <div>
@@ -31,6 +36,11 @@ function DataSection({ onDownloadTemplate, onResetDemo }: DataSectionProps) {
           Réinitialiser la démo
         </button>
       </div>
+      {templateError && (
+        <p role="alert" className="form-error">
+          {templateError}
+        </p>
+      )}
     </section>
   )
 }

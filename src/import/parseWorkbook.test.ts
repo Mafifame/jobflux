@@ -91,6 +91,22 @@ describe('parseWorkbook', () => {
     ])
   })
 
+  test('refuse un nombre isolé hors de la plage de dates plausible', () => {
+    const result = parse([['A', 'P', 2024, 'Envoyée']])
+    expect(result.ok && result.issues).toEqual([
+      { row: 2, message: 'date invalide « 2024 »', skipped: true },
+    ])
+  })
+
+  test('complète un lien « www. » saisi sans protocole', () => {
+    const result = parse([
+      ['A', 'P', '01/12/2026', 'Envoyée', 'www.exemple.test/offre'],
+    ])
+    expect(result.ok && result.applications[0].link).toBe(
+      'https://www.exemple.test/offre',
+    )
+  })
+
   test.each([
     ['Refus', 'rejected'],
     ['refusé', 'rejected'],
