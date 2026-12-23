@@ -80,7 +80,7 @@ describe('ApplicationForm', () => {
 
     expect(onAdd).not.toHaveBeenCalled()
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Renseignez l’entreprise, le poste et une date valide.',
+      'Champs obligatoires : entreprise, poste et date valide.',
     )
   })
 
@@ -98,7 +98,7 @@ describe('ApplicationForm', () => {
       'false',
     )
     expect(screen.getByLabelText('Entreprise')).toHaveAccessibleDescription(
-      'Renseignez l’entreprise, le poste et une date valide.',
+      'Champs obligatoires : entreprise, poste et date valide.',
     )
 
     fill('Entreprise', 'Acme')

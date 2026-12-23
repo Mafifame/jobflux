@@ -61,7 +61,8 @@ describe('readApplicationsFile', () => {
     const file = new File(['a;b'], 'suivi.csv', { type: 'text/csv' })
     expect(await readApplicationsFile(file)).toEqual({
       ok: false,
-      error: 'Format non pris en charge : choisissez un fichier Excel .xlsx.',
+      error:
+        'Format non pris en charge : seuls les fichiers Excel .xlsx sont acceptés.',
     })
   })
 

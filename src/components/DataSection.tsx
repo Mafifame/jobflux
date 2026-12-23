@@ -12,12 +12,12 @@ function DataSection({
   return (
     <section className="card data-section" aria-labelledby="data-title">
       <div>
-        <h2 id="data-title">Vos données</h2>
+        <h2 id="data-title">Données</h2>
         <p>
-          Vos candidatures sont enregistrées uniquement dans ce navigateur :
-          elles ne sont jamais envoyées sur un serveur. Pour importer votre
-          suivi, utilisez une feuille « Candidatures » avec les colonnes
-          Entreprise, Poste, Date, Statut et Lien.
+          Les candidatures sont enregistrées uniquement dans ce navigateur :
+          elles ne sont jamais envoyées sur un serveur. Format d’import : une
+          feuille «&nbsp;Candidatures&nbsp;» avec les colonnes Entreprise,
+          Poste, Date, Statut et Lien.
         </p>
       </div>
       <div className="import-actions">

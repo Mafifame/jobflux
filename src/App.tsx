@@ -26,8 +26,8 @@ function resetConfirmation(applications: Application[]): string | null {
   }
   const current =
     count === 1
-      ? 'Votre candidature actuelle sera remplacée'
-      : `Vos ${count} candidatures actuelles seront remplacées`
+      ? 'La candidature actuelle sera remplacée'
+      : `Les ${count} candidatures actuelles seront remplacées`
   return `Réinitialiser la démo ?\n\n${current} par des données de démonstration fictives et définitivement perdue${count === 1 ? '' : 's'}.`
 }
 
@@ -67,7 +67,9 @@ function App() {
     try {
       await downloadTemplate()
     } catch {
-      setTemplateError('Le modèle n’a pas pu être généré. Réessayez.')
+      setTemplateError(
+        'Le modèle n’a pas pu être généré : nouvel essai possible dans un instant.',
+      )
     }
   }
 
@@ -137,7 +139,7 @@ function App() {
       <main className="app-main">
         <div className="page-title">
           <h1>Tableau de bord</h1>
-          <p>Suivez vos candidatures et leur avancement.</p>
+          <p>Suivi des candidatures et de leur avancement.</p>
         </div>
 
         {containsDemoData(applications) && <DemoBanner />}

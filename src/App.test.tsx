@@ -267,7 +267,7 @@ describe('démonstration', () => {
     clickReset()
 
     expect(confirm).toHaveBeenCalledWith(
-      expect.stringContaining('Votre candidature actuelle sera remplacée'),
+      expect.stringContaining('La candidature actuelle sera remplacée'),
     )
     expect(confirm).toHaveBeenCalledWith(
       expect.stringContaining('définitivement perdue'),
@@ -419,7 +419,7 @@ describe('import Excel', () => {
 
     expect(
       screen.getByText(
-        /Votre candidature actuelle sera remplacée et définitivement perdue/,
+        /La candidature actuelle sera remplacée et définitivement perdue/,
       ),
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
@@ -442,7 +442,7 @@ describe('import Excel', () => {
     })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Format non pris en charge : choisissez un fichier Excel .xlsx.',
+      'Format non pris en charge : seuls les fichiers Excel .xlsx sont acceptés.',
     )
     expect(
       screen.getAllByRole('button', { name: 'Télécharger le modèle Excel' }),
@@ -484,7 +484,7 @@ describe('import Excel', () => {
     })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Le fichier ne contient encore aucune candidature : remplissez le modèle puis importez-le.',
+      'Le fichier ne contient encore aucune candidature : le modèle est à remplir avant l’import.',
     )
   })
 

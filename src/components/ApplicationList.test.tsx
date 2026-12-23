@@ -114,7 +114,7 @@ describe('ApplicationList', () => {
     filterBy('Acceptée')
 
     expect(
-      screen.getByText('Aucune candidature ne correspond à vos critères.'),
+      screen.getByText('Aucune candidature ne correspond aux critères.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('0 candidature sur 3')
@@ -176,7 +176,7 @@ describe('ApplicationList', () => {
     search('zzz')
 
     expect(
-      screen.getByText('Aucune candidature ne correspond à vos critères.'),
+      screen.getByText('Aucune candidature ne correspond aux critères.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('0 candidature sur 3')
   })
