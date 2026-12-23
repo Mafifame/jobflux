@@ -419,6 +419,83 @@ select {
   color: var(--text);
 }
 
+/* Lien vers l'offre */
+
+.cell-position {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.625rem;
+  align-items: baseline;
+}
+
+.offer-link {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.offer-link:hover {
+  color: var(--accent-hover);
+}
+
+/* Import Excel et section « Vos données » */
+
+.import-panel,
+.data-section {
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.import-panel h2,
+.data-section h2 {
+  font-size: 1.0625rem;
+}
+
+.import-panel p,
+.data-section p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.data-section p {
+  margin-top: 0.25rem;
+  max-width: 60rem;
+}
+
+.import-panel .import-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.import-panel .import-warning {
+  color: var(--text);
+}
+
+.import-issues {
+  margin: 0;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  max-height: 12rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 /* Tablette */
 
 @media (max-width: 900px) {

@@ -1,8 +1,15 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
 import type { Application } from './applications/model'
 import { loadApplications, saveApplications } from './applications/storage'
+import { buildXlsxFile, excelDate } from './test/workbook'
 
 // Par défaut, on part d'une liste vide déjà enregistrée (pas de démo).
 beforeEach(() => {
@@ -305,5 +312,203 @@ describe('démonstration', () => {
 
     expect(confirm).not.toHaveBeenCalled()
     expect(Number(indicator('Total'))).toBeGreaterThanOrEqual(10)
+  })
+})
+
+describe('import Excel', () => {
+  const sheetRows = [
+    ['Entreprise', 'Poste', 'Date', 'Statut', 'Lien', 'Lieu', 'Notes'],
+    [
+      'Fictive SA',
+      'Analyste',
+      excelDate(2026, 12, 10),
+      'Envoyée',
+      'https://exemple.test/1',
+      'Lyon',
+      'note',
+    ],
+    [
+      'Imaginaire SARL',
+      'Développeuse',
+      excelDate(2026, 12, 1),
+      'Refusée',
+      null,
+      null,
+      null,
+    ],
+    [
+      '',
+      'Sans entreprise',
+      excelDate(2026, 12, 2),
+      'Envoyée',
+      null,
+      null,
+      null,
+    ],
+  ]
+
+  async function chooseFile() {
+    const file = await buildXlsxFile([
+      { sheet: 'Candidatures', data: sheetRows },
+    ])
+    fireEvent.change(screen.getByTestId('excel-input'), {
+      target: { files: [file] },
+    })
+    return screen.findByRole('heading', { name: 'Vérifier l’import' })
+  }
+
+  beforeEach(() => {
+    localStorage.clear() // part de la démo
+  })
+
+  test('montre un résumé, puis remplace la démo après confirmation', async () => {
+    render(<App />)
+    const heading = await chooseFile()
+
+    expect(heading).toHaveFocus()
+    expect(
+      screen.getByText(/2 candidatures valides, 1 ligne ignorée/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Ligne 4 : ligne incomplète (entreprise manquant) — ligne ignorée',
+      ),
+    ).toBeInTheDocument()
+    // Rien n'est remplacé avant la confirmation.
+    expect(
+      screen.getByRole('region', { name: 'Mode démonstration' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remplacer par ces 2 candidatures' }),
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Import terminé' }),
+    ).toBeInTheDocument()
+    expect(indicator('Total')).toBe('2')
+    expect(indicator('Refus')).toBe('1')
+    expect(
+      screen.queryByRole('region', { name: 'Mode démonstration' }),
+    ).not.toBeInTheDocument()
+    expect(
+      loadApplications()
+        .map((a) => a.company)
+        .sort(),
+    ).toEqual(['Fictive SA', 'Imaginaire SARL'])
+    const link = screen.getByRole('link', {
+      name: 'Voir l’offre « Analyste » chez Fictive SA (nouvel onglet)',
+    })
+    expect(link).toHaveAttribute('href', 'https://exemple.test/1')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  test('ne change rien si l’import est annulé', async () => {
+    saveApplications([
+      {
+        id: 'a1',
+        company: 'Acme',
+        position: 'Développeuse front',
+        appliedAt: '2026-12-01',
+        status: 'applied',
+      },
+    ])
+    render(<App />)
+    await chooseFile()
+
+    expect(
+      screen.getByText(
+        /Votre candidature actuelle sera remplacée et définitivement perdue/,
+      ),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    expect(
+      screen.getByRole('button', { name: 'Importer un fichier Excel' }),
+    ).toHaveFocus()
+
+    expect(
+      screen.queryByRole('heading', { name: 'Vérifier l’import' }),
+    ).not.toBeInTheDocument()
+    expect(indicator('Total')).toBe('1')
+    expect(loadApplications().map((a) => a.company)).toEqual(['Acme'])
+  })
+
+  test('affiche une erreur claire pour un fichier non pris en charge', async () => {
+    render(<App />)
+    fireEvent.change(screen.getByTestId('excel-input'), {
+      target: { files: [new File(['x'], 'suivi.ods')] },
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Format non pris en charge : choisissez un fichier Excel .xlsx.',
+    )
+    expect(
+      screen.getAllByRole('button', { name: 'Télécharger le modèle Excel' }),
+    ).toHaveLength(2)
+  })
+
+  test('signale qu’aucune ligne n’est valide', async () => {
+    render(<App />)
+    const file = await buildXlsxFile([
+      {
+        sheet: 'Candidatures',
+        data: [sheetRows[0], ['X', 'Y', excelDate(2026, 12, 1), 'Inconnu']],
+      },
+    ])
+    fireEvent.change(screen.getByTestId('excel-input'), {
+      target: { files: [file] },
+    })
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Aucune candidature valide',
+      ),
+    )
+    expect(
+      screen.getByText(/Ligne 2 : statut inconnu « Inconnu »/),
+    ).toBeInTheDocument()
+  })
+
+  test('explique quoi faire quand le modèle est importé vide', async () => {
+    render(<App />)
+    const file = await buildXlsxFile([
+      {
+        sheet: 'Candidatures',
+        data: [['Entreprise', 'Poste', 'Date', 'Statut', 'Lien']],
+      },
+    ])
+    fireEvent.change(screen.getByTestId('excel-input'), {
+      target: { files: [file] },
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Le fichier ne contient encore aucune candidature : remplissez le modèle puis importez-le.',
+    )
+  })
+
+  test('limite la liste des problèmes affichés', async () => {
+    render(<App />)
+    const badRows = Array.from({ length: 53 }, (_, i) => [
+      `Société ${i}`,
+      'Poste',
+      excelDate(2026, 12, 1),
+      'Inconnu',
+    ])
+    const file = await buildXlsxFile([
+      {
+        sheet: 'Candidatures',
+        data: [sheetRows[0], sheetRows[1], ...badRows],
+      },
+    ])
+    fireEvent.change(screen.getByTestId('excel-input'), {
+      target: { files: [file] },
+    })
+
+    await screen.findByRole('heading', { name: 'Vérifier l’import' })
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(51)
+    expect(items.at(-1)).toHaveTextContent('… et 3 autres lignes signalées.')
   })
 })

@@ -1,15 +1,21 @@
-import { useId, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import {
   containsDemoData,
   createDemoApplications,
   isDemoApplication,
 } from './applications/demo'
+import { createId } from './applications/id'
 import type { Application } from './applications/model'
 import { useApplications } from './applications/useApplications'
 import ApplicationForm from './components/ApplicationForm'
 import ApplicationList from './components/ApplicationList'
 import Dashboard from './components/Dashboard'
+import DataSection from './components/DataSection'
 import DemoBanner from './components/DemoBanner'
+import ImportPanel from './components/ImportPanel'
+import { downloadTemplate } from './import/excel'
+import type { ImportedApplication } from './import/parseWorkbook'
+import { useExcelImport } from './import/useExcelImport'
 
 /** Message de confirmation, ou null s'il n'y a rien à perdre. */
 function resetConfirmation(applications: Application[]): string | null {
@@ -30,6 +36,40 @@ function App() {
     useApplications()
   const [isFormOpen, setIsFormOpen] = useState(false)
   const formPanelId = useId()
+  const [templateError, setTemplateError] = useState('')
+  const importButtonRef = useRef<HTMLButtonElement>(null)
+
+  const importApplications = useCallback(
+    (imported: ImportedApplication[]) => {
+      replaceApplications(
+        imported.map((application) => ({ ...application, id: createId() })),
+      )
+    },
+    [replaceApplications],
+  )
+  const {
+    state: importState,
+    inputRef: excelInputRef,
+    openPicker,
+    handleFileChange,
+    confirm: confirmImport,
+    dismiss: dismissImport,
+  } = useExcelImport(importApplications)
+
+  // Quand le panneau d'import se ferme, le focus revient sur le bouton d'import.
+  function handleDismissImport() {
+    dismissImport()
+    importButtonRef.current?.focus()
+  }
+
+  async function handleDownloadTemplate() {
+    setTemplateError('')
+    try {
+      await downloadTemplate()
+    } catch {
+      setTemplateError('Le modèle n’a pas pu être généré. Réessayez.')
+    }
+  }
 
   function handleResetDemo() {
     const message = resetConfirmation(applications)
@@ -58,12 +98,23 @@ function App() {
           </span>
           <div className="app-header__actions">
             <button
+              ref={importButtonRef}
               type="button"
               className="button button--secondary"
-              onClick={handleResetDemo}
+              onClick={openPicker}
             >
-              Réinitialiser la démo
+              Importer un fichier Excel
             </button>
+            <input
+              ref={excelInputRef}
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              className="visually-hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-testid="excel-input"
+              onChange={handleFileChange}
+            />
             <button
               type="button"
               className="button button--primary"
@@ -91,6 +142,16 @@ function App() {
 
         {containsDemoData(applications) && <DemoBanner />}
 
+        <ImportPanel
+          state={importState}
+          currentCount={applications.length}
+          currentIsDemo={applications.every(isDemoApplication)}
+          onConfirm={confirmImport}
+          onDismiss={handleDismissImport}
+          onDownloadTemplate={handleDownloadTemplate}
+          templateError={importState.kind === 'error' ? templateError : ''}
+        />
+
         <div id={formPanelId}>
           {isFormOpen && <ApplicationForm onAdd={addApplication} autoFocus />}
         </div>
@@ -99,6 +160,12 @@ function App() {
         <ApplicationList
           applications={applications}
           onStatusChange={updateStatus}
+        />
+
+        <DataSection
+          onDownloadTemplate={handleDownloadTemplate}
+          onResetDemo={handleResetDemo}
+          templateError={importState.kind === 'error' ? '' : templateError}
         />
       </main>
     </>
