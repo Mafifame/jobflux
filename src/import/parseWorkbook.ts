@@ -195,7 +195,7 @@ export function parseWorkbook(sheets: WorkbookSheet[]): ImportResult {
       const labels = empty.map((field) => FIELD_LABELS[field].toLowerCase())
       issues.push({
         row: rowNumber,
-        message: `ligne incomplète (${labels.join(', ')} manquant${empty.length > 1 ? 's' : ''})`,
+        message: `ligne incomplète (champ${empty.length > 1 ? 's' : ''} manquant${empty.length > 1 ? 's' : ''} : ${labels.join(', ')})`,
         skipped: true,
       })
       return

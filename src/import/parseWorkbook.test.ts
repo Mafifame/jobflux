@@ -137,12 +137,12 @@ describe('parseWorkbook', () => {
     expect(result.issues).toEqual([
       {
         row: 3,
-        message: 'ligne incomplète (entreprise manquant)',
+        message: 'ligne incomplète (champ manquant : entreprise)',
         skipped: true,
       },
       {
         row: 4,
-        message: 'ligne incomplète (poste, date manquants)',
+        message: 'ligne incomplète (champs manquants : poste, date)',
         skipped: true,
       },
       { row: 5, message: 'date invalide « 31/02/2026 »', skipped: true },

@@ -371,7 +371,7 @@ describe('import Excel', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Ligne 4 : ligne incomplète (entreprise manquant) — ligne ignorée',
+        'Ligne 4 : ligne incomplète (champ manquant : entreprise) — ligne ignorée',
       ),
     ).toBeInTheDocument()
     // Rien n'est remplacé avant la confirmation.
